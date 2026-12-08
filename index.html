@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle 19c 基础 · 先学后练</title>
+<style>
+  :root {
+    --bg: #F4EFE5;
+    --surface: #FCFAF5;
+    --surface-2: #F7F2E8;
+    --ink: #22201B;
+    --muted: #726A5D;
+    --line: #DFD6C6;
+    --line-strong: #C9BEAA;
+    --accent: #B8432F;
+    --accent-ink: #9A3422;
+    --accent-soft: #F4E3DD;
+    --teal: #2F6B62;
+    --teal-soft: #E3EDE9;
+    --ok: #2F7A53;
+    --ok-soft: #E4EFE6;
+    --bad: #B23A2C;
+    --bad-soft: #F6E3DE;
+    --code-bg: #F1EBDD;
+    --bar-bg: rgba(244, 239, 229, .86);
+    --shadow: 0 1px 2px rgba(60, 45, 25, .04), 0 14px 34px -24px rgba(60, 45, 25, .4);
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+    --mono: "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #15181B;
+    --surface: #1C2024;
+    --surface-2: #22272C;
+    --ink: #E9E3D8;
+    --muted: #9A9387;
+    --line: #2D3339;
+    --line-strong: #3C444B;
+    --accent: #E07A63;
+    --accent-ink: #F09680;
+    --accent-soft: #3A2622;
+    --teal: #7FBBAD;
+    --teal-soft: #20302E;
+    --ok: #7FC298;
+    --ok-soft: #1E2E26;
+    --bad: #E68A7B;
+    --bad-soft: #35211E;
+    --code-bg: #171B1F;
+    --bar-bg: rgba(21, 24, 27, .86);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 44px -26px rgba(0, 0, 0, .85);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(1100px 520px at 88% -8%, var(--accent-soft), transparent 62%),
+      radial-gradient(820px 460px at -12% 4%, var(--teal-soft), transparent 58%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  code { font-family: var(--mono); }
+  p { margin: 0; }
+
+  .topbar {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 26px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .mark {
+    width: 42px; height: 42px; flex: none;
+    border-radius: 11px;
+    background: var(--accent);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 18px -10px var(--accent);
+  }
+  .mark svg { width: 24px; height: 24px; }
+  .brand h1 {
+    font-family: var(--serif);
+    font-size: 21px; font-weight: 700;
+    margin: 0; letter-spacing: .02em; line-height: 1.3;
+  }
+  .brand .sub {
+    margin: 1px 0 0;
+    font-size: 10.5px; letter-spacing: .18em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .theme-switch {
+    display: inline-flex; gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .theme-switch button {
+    width: 32px; height: 28px;
+    border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    display: grid; place-items: center;
+    cursor: pointer; transition: background .2s, color .2s;
+  }
+  .theme-switch button svg { width: 15px; height: 15px; }
+  .theme-switch button:hover { color: var(--ink); }
+  .theme-switch button.active { background: var(--ink); color: var(--surface); }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bar-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs-inner {
+    max-width: 1160px; margin: 0 auto;
+    padding: 0 24px;
+    display: flex; gap: 4px;
+  }
+  .tab {
+    position: relative;
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 16px 13px;
+    border: 0; background: none;
+    color: var(--muted); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: color .2s;
+  }
+  .tab svg { width: 16px; height: 16px; opacity: .8; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); }
+  .tab.active::after {
+    content: "";
+    position: absolute; left: 14px; right: 14px; bottom: -1px;
+    height: 2px; background: var(--accent); border-radius: 2px;
+  }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 34px 24px 70px; }
+  .view { display: none; }
+  .view.active { display: block; animation: rise .35s ease both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .step-label {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .22em;
+    color: var(--accent);
+  }
+  .step-label::before {
+    content: ""; width: 7px; height: 7px; border-radius: 1px;
+    background: var(--accent); transform: rotate(45deg);
+  }
+  h2.headline {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3.2vw, 32px);
+    line-height: 1.35; letter-spacing: .015em;
+    margin: 12px 0 8px; font-weight: 700;
+  }
+  .lead {
+    color: var(--muted); font-size: 14px;
+    max-width: 720px;
+  }
+  .lead b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- 学习 ---------- */
+  .learn-progress {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin: 24px 0 36px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .lp-label { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .lp-label b { color: var(--ink); font-family: var(--mono); font-size: 13px; }
+  .lp-bar {
+    flex: 1; min-width: 140px; height: 5px;
+    background: var(--surface-2);
+    border-radius: 999px; overflow: hidden;
+  }
+  .lp-bar i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 999px; transition: width .4s ease;
+  }
+
+  .learn-grid {
+    display: grid;
+    grid-template-columns: 206px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+  #cardsArea { min-width: 0; }
+  .module-nav {
+    position: sticky; top: 84px;
+    display: flex; flex-direction: column; gap: 1px;
+    padding-top: 4px;
+  }
+  .nav-title {
+    font-size: 10px; letter-spacing: .2em; font-weight: 700;
+    color: var(--muted); margin: 0 0 10px 12px;
+  }
+  .nav-btn {
+    display: flex; align-items: baseline; gap: 9px;
+    padding: 8px 12px;
+    border: 0; border-left: 2px solid transparent;
+    background: none; text-align: left;
+    color: var(--muted); font-size: 13px; line-height: 1.5;
+    cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+    border-radius: 0 6px 6px 0;
+  }
+  .nav-btn .num {
+    font-family: var(--mono); font-size: 10px; opacity: .65;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active {
+    color: var(--ink); border-left-color: var(--accent);
+    background: linear-gradient(90deg, var(--accent-soft), transparent 90%);
+  }
+
+  .module { margin-bottom: 46px; scroll-margin-top: 92px; }
+  .module-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 18px; flex-wrap: wrap;
+    padding-bottom: 13px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: .2em;
+    color: var(--accent); font-weight: 700;
+  }
+  .module-head h3 {
+    font-family: var(--serif);
+    font-size: 23px; margin: 5px 0 3px; letter-spacing: .02em;
+    line-height: 1.3;
+  }
+  .module-sub { color: var(--muted); font-size: 12px; letter-spacing: .03em; }
+
+  .lcard {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 9px;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .lcard[open] { border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .lcard summary {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    list-style: none; cursor: pointer;
+    font-weight: 600; font-size: 14.5px;
+    transition: background .2s;
+  }
+  .lcard summary::-webkit-details-marker { display: none; }
+  .lcard summary:hover { background: var(--surface-2); }
+  .chev { width: 15px; height: 15px; color: var(--muted); transition: transform .25s; flex: none; }
+  details[open] .chev { transform: rotate(180deg); }
+  .lcard-body { padding: 0 18px 16px; }
+  .points {
+    list-style: none; margin: 6px 0 12px; padding: 0;
+    display: grid; gap: 7px;
+  }
+  .points li {
+    position: relative; padding-left: 17px;
+    font-size: 14px; line-height: 1.78; color: var(--ink);
+    opacity: .92;
+  }
+  .points li::before {
+    content: ""; position: absolute; left: 2px; top: .74em;
+    width: 5px; height: 5px; border-radius: 1px;
+    background: var(--accent); opacity: .8; transform: rotate(45deg);
+  }
+  .points code, .q-title code, .explain code, .ref-box code, .points strong {
+    font-family: var(--mono); font-size: .88em;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 5px;
+    color: var(--accent-ink);
+  }
+  .points strong { font-family: var(--sans); font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; }
+  pre.code {
+    margin: 10px 0;
+    padding: 12px 14px;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--teal);
+    border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .tip {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .tip-tag {
+    flex: none; width: 21px; height: 21px;
+    border-radius: 5px; background: var(--accent);
+    color: #fff; font-size: 11px; font-weight: 700;
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  .lcard-foot { display: flex; justify-content: flex-end; margin-top: 13px; }
+  .master-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: transparent; color: var(--muted);
+    font-size: 11.5px; cursor: pointer;
+    transition: all .2s;
+  }
+  .master-btn svg { width: 12px; height: 12px; }
+  .master-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .master-btn.on {
+    background: var(--teal-soft); border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  /* ---------- 通用按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 16px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--ink);
+    font-size: 13px; cursor: pointer;
+    transition: border-color .2s, background .2s, transform .15s, opacity .2s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--line-strong); }
+  .btn:active { transform: scale(.985); }
+  .btn:disabled { opacity: .35; cursor: default; transform: none; }
+  button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .btn.primary:hover { opacity: .9; }
+  .btn.primary:disabled { opacity: .35; cursor: default; transform: none; }
+  .btn.ghost { background: transparent; }
+  .btn.small { font-size: 12px; padding: 6px 12px; }
+  .btn svg { width: 15px; height: 15px; }
+  .icon-btn {
+    width: 32px; height: 32px; flex: none;
+    border: 1px solid var(--line); border-radius: 50%;
+    background: var(--surface); color: var(--muted);
+    display: grid; place-items: center; cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .badge-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 19px; height: 19px; padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-family: var(--mono); font-size: 10.5px;
+  }
+
+  /* ---------- 练习 ---------- */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 13px;
+    margin: 28px 0 22px;
+  }
+  .mode-card {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    text-align: left; cursor: pointer;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .mode-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .mode-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .mode-icon svg { width: 18px; height: 18px; }
+  .mode-card:nth-child(2) .mode-icon { background: var(--teal-soft); color: var(--teal); }
+  .mode-card:nth-child(3) .mode-icon { background: var(--surface-2); color: var(--muted); }
+  .mode-card:nth-child(4) .mode-icon { background: var(--ink); color: var(--surface); }
+  .mode-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .mode-title { font-size: 15px; font-weight: 600; }
+  .mode-count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .mode-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+  .practice-tools {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px; flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .seg {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface);
+  }
+  .seg button {
+    padding: 5px 13px; border: 0; border-radius: 999px;
+    background: none; color: var(--muted);
+    font-size: 12px; cursor: pointer; transition: background .2s, color .2s;
+  }
+  .seg button.active { background: var(--ink); color: var(--surface); }
+  .tools-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .practice-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px; flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .practice-foot .stat { font-size: 12px; color: var(--muted); }
+  .practice-foot .stat b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+
+  .quiz-wrap { max-width: 860px; margin: 0 auto; }
+  .quiz-top {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .quiz-mode { font-size: 12.5px; color: var(--muted); }
+  .quiz-pos {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  }
+  .quiz-bar {
+    height: 3px; background: var(--line); border-radius: 999px;
+    overflow: hidden; margin-bottom: 22px;
+  }
+  .quiz-bar i {
+    display: block; height: 100%; width: 0;
+    background: var(--accent);
+    transition: width .35s ease;
+  }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 28px 22px;
+    box-shadow: var(--shadow);
+  }
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 13px;
+  }
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 9px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    font-size: 10.5px; letter-spacing: .05em; color: var(--muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .chip.type-fill { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .chip.type-mc { background: var(--teal-soft); border-color: transparent; color: var(--teal); }
+  .chip.type-sa { background: var(--surface-2); color: var(--muted); }
+  .q-meta-right { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .q-title {
+    font-family: var(--serif);
+    font-size: 18.5px; font-weight: 600; line-height: 1.8;
+    letter-spacing: .01em;
+    margin: 0 0 18px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 11px 14px; margin-bottom: 8px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); color: var(--ink);
+    font-size: 14px; line-height: 1.7; text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-2); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    flex: none; width: 23px; height: 23px; margin-top: 1px;
+    border: 1px solid var(--line-strong); border-radius: 6px;
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    transition: all .15s;
+  }
+  .opt-btn.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .opt-btn.sel .opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt-btn.right { border-color: var(--ok); background: var(--ok-soft); }
+  .opt-btn.right .opt-letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .opt-btn.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt-btn.wrong .opt-letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .opt-btn.dim { opacity: .62; }
+
+  .fill-row { display: flex; gap: 9px; margin: 4px 0 8px; flex-wrap: wrap; }
+  .fill-row input {
+    flex: 1; min-width: 190px;
+    padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--surface-2); color: var(--ink);
+    font-family: var(--mono); font-size: 14px;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .fill-row input::placeholder { color: var(--muted); font-family: var(--sans); }
+  .fill-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .fill-row input:disabled { opacity: .85; }
+  .fill-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+
+  .verdict {
+    display: flex; align-items: center; gap: 9px;
+    margin: 15px 0 0;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 600;
+  }
+  .verdict svg { width: 16px; height: 16px; flex: none; }
+  .verdict.ok { background: var(--ok-soft); color: var(--ok); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  .verdict .given { font-weight: 400; font-size: 12px; opacity: .85; margin-left: auto; font-family: var(--mono); }
+
+  .ref-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border: 1px dashed var(--line-strong); border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 13px; line-height: 1.75;
+  }
+  .ref-label {
+    display: block; margin-bottom: 4px;
+    font-size: 10px; letter-spacing: .16em; font-weight: 700;
+    color: var(--accent);
+  }
+  .ref-box code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: .92em; }
+  .ref-box .pre-inline { display: block; white-space: pre-wrap; font-family: var(--mono); font-size: 12px; line-height: 1.7; }
+  .explain {
+    margin-top: 13px;
+    padding: 10px 14px;
+    border-left: 2px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    background: var(--surface-2);
+    font-size: 13.5px; line-height: 1.8;
+  }
+  .ref-label + .explain { margin-top: 8px; }
+
+  .analysis { margin-top: 18px; }
+  .analysis-head {
+    font-size: 10.5px; letter-spacing: .16em; font-weight: 700;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .opt-line { padding: 9px 0; border-top: 1px solid var(--line); }
+  .opt-line:first-of-type { border-top: 0; }
+  .opt-line-head { display: flex; align-items: center; gap: 8px; }
+  .opt-line-head .opt-letter { width: 20px; height: 20px; font-size: 10px; margin: 0; }
+  .opt-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    background: var(--surface-2); color: var(--muted); letter-spacing: .03em;
+  }
+  .opt-line.right .opt-tag { background: var(--ok-soft); color: var(--ok); }
+  .opt-line.right .opt-letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .opt-line.wrong .opt-tag { background: var(--bad-soft); color: var(--bad); }
+  .opt-line.wrong .opt-letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .opt-line p {
+    margin: 4px 0 2px 28px;
+    font-size: 13px; line-height: 1.75; color: var(--muted);
+  }
+  .opt-line.right p { color: var(--ink); }
+
+  .sa-note { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .grade-row { display: flex; gap: 9px; margin-top: 14px; flex-wrap: wrap; }
+  .grade-row .btn { border-radius: 9px; }
+  .grade-row .btn.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .grade-row .btn.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+  .grade-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+
+  .quiz-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 18px; gap: 12px;
+  }
+  .quiz-foot .btn { min-width: 92px; }
+
+  /* ---------- 结果 ---------- */
+  .result-wrap { max-width: 860px; margin: 0 auto; }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 30px 26px 26px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .score-ring {
+    width: 132px; height: 132px; margin: 0 auto 16px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0);
+    display: grid; place-items: center;
+    position: relative;
+  }
+  .ring-inner {
+    width: 108px; height: 108px; border-radius: 50%;
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    line-height: 1.1;
+  }
+  .ring-inner strong { font-family: var(--serif); font-size: 34px; }
+  .ring-inner span { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-top: 3px; }
+  .result-card h3 { font-family: var(--serif); font-size: 22px; margin: 2px 0 6px; }
+  .result-card .muted { color: var(--muted); font-size: 13px; }
+  .result-stats {
+    display: flex; justify-content: center; gap: 30px;
+    margin: 20px 0;
+  }
+  .result-stats div strong {
+    display: block; font-family: var(--mono); font-size: 19px; font-weight: 500;
+  }
+  .result-stats div span { font-size: 10.5px; color: var(--muted); letter-spacing: .1em; }
+  .result-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+  .review { margin-top: 26px; }
+  .review h4 {
+    font-size: 10.5px; letter-spacing: .18em; color: var(--muted);
+    font-weight: 700; margin: 0 0 10px;
+  }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .review-item summary {
+    display: flex; align-items: center; gap: 9px;
+    padding: 11px 14px;
+    list-style: none; cursor: pointer;
+    font-size: 13px;
+  }
+  .review-item summary::-webkit-details-marker { display: none; }
+  .review-item summary .qtext {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rev-state { font-size: 10.5px; color: var(--bad); flex: none; }
+  .rev-state.na { color: var(--muted); }
+  .review-body {
+    padding: 10px 16px 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 13px; line-height: 1.8;
+  }
+  .review-body .muted { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .review-body code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  .review-body .pre-inline {
+    display: block; white-space: pre-wrap;
+    font-family: var(--mono); font-size: 12px; line-height: 1.75;
+    margin-top: 2px;
+  }
+  .all-right {
+    text-align: center; padding: 22px;
+    background: var(--ok-soft); color: var(--ok);
+    border-radius: 10px; font-size: 13.5px;
+  }
+
+  .study-tip {
+    display: flex; gap: 8px; align-items: center;
+    margin-top: 26px;
+    font-size: 12px; color: var(--muted);
+  }
+  .study-tip::before {
+    content: "TIP"; font-family: var(--mono); font-size: 9px;
+    letter-spacing: .1em; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 3px;
+    padding: 1px 4px;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 100;
+    transform: translateX(-50%);
+    background: var(--ink); color: var(--surface);
+    padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; box-shadow: var(--shadow);
+    animation: toastIn .25s ease both;
+    max-width: calc(100vw - 40px);
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  footer {
+    max-width: 1160px; margin: 0 auto;
+    padding: 0 24px 40px;
+    font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 880px) {
+    .learn-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .module-nav {
+      position: static;
+      flex-direction: row; gap: 4px;
+      overflow-x: auto; padding: 0 0 8px;
+      scrollbar-width: thin;
+    }
+    .nav-title { display: none; }
+    .nav-btn {
+      border-left: 0; border-bottom: 2px solid transparent;
+      white-space: nowrap; padding: 7px 10px; border-radius: 6px 6px 0 0;
+    }
+    .nav-btn.active { border-bottom-color: var(--accent); background: none; }
+    .module-head h3 { font-size: 21px; }
+    .q-card { padding: 20px 17px 18px; }
+    .q-title { font-size: 17px; }
+    .wrap { padding: 26px 18px 60px; }
+    .topbar { padding: 20px 18px 12px; }
+    .tabs-inner { padding: 0 12px; }
+    .result-stats { gap: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+        <ellipse cx="12" cy="5.6" rx="6.6" ry="2.7"/>
+        <path d="M5.4 5.6v6.2c0 1.5 3 2.7 6.6 2.7s6.6-1.2 6.6-2.7V5.6"/>
+        <path d="M5.4 11.8v6.2c0 1.5 3 2.7 6.6 2.7s6.6-1.2 6.6-2.7v-6.2"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Oracle 19c 基础</h1>
+      <p class="sub">Oracle 19c + ASM · 先学后练</p>
+    </div>
+  </div>
+  <div class="theme-switch" role="group" aria-label="主题切换">
+    <button type="button" data-mode="auto" title="跟随系统" aria-label="跟随系统">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8" /><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" data-mode="light" title="浅色" aria-label="浅色">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></svg>
+    </button>
+    <button type="button" data-mode="dark" title="深色" aria-label="深色">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button type="button" class="tab active" data-view="learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5.2A1.8 1.8 0 0 1 4.8 3.4H10V21H4.8A1.8 1.8 0 0 1 3 19.2z"/><path d="M10 3.4h5.2A1.8 1.8 0 0 1 17 5.2v13.6a1.8 1.8 0 0 1-1.8 1.8H10"/><path d="M17 6h1.2A1.8 1.8 0 0 1 20 7.8v11.4"/></svg>
+      学习
+    </button>
+    <button type="button" class="tab" data-view="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.4-1.1L19 8.3a2.35 2.35 0 0 0-3.3-3.3L5.1 15.6 4 20z"/><path d="M13.4 6.2l3.3 3.3"/></svg>
+      练习
+    </button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 学习 -->
+  <section id="view-learn" class="view active">
+    <span class="step-label">STEP 01 · 先学</span>
+    <h2 class="headline">把考点拆成 8 个模块，先过一遍</h2>
+    <p class="lead">每张卡片都能折叠，读完点「标记已掌握」，进度会存在本机。带底色的代码与「记」栏是最常考的地方。</p>
+
+    <div class="learn-progress">
+      <span class="lp-label">已掌握 <b id="masterCount">0</b> / <b id="masterTotal">0</b> 张卡片</span>
+      <div class="lp-bar"><i id="masterBar"></i></div>
+      <button type="button" class="btn ghost small" id="resetLearn">重置进度</button>
+    </div>
+
+    <div class="learn-grid">
+      <aside class="module-nav" id="moduleNav">
+        <p class="nav-title">知识模块</p>
+      </aside>
+      <div id="cardsArea"></div>
+    </div>
+  </section>
+
+  <!-- 练习 -->
+  <section id="view-practice" class="view">
+    <div id="practiceHome">
+      <span class="step-label">STEP 02 · 后练</span>
+      <h2 class="headline">选一个范围，开始刷题</h2>
+      <p class="lead">填空题按关键词判分，选择题会<b>逐项分析</b>每个选项，简答题对照参考答案自评。答错的题会自动进入错题本。</p>
+
+      <div class="mode-grid" id="modeGrid"></div>
+
+      <div class="practice-tools">
+        <div class="seg" role="group" aria-label="出题顺序">
+          <button type="button" data-order="seq" class="active">按原卷顺序</button>
+          <button type="button" data-order="random">随机打乱</button>
+        </div>
+        <div class="tools-right">
+          <button type="button" class="btn small" id="wrongBtn">
+            错题本 <span class="badge-count" id="wrongCount">0</span>
+          </button>
+          <button type="button" class="btn ghost small" id="resetRecords">清空记录</button>
+        </div>
+      </div>
+
+      <div class="practice-foot">
+        <span class="stat">学习进度：已掌握 <b id="pMastered">0</b> / <b id="pMasterTotal">0</b> 张卡片</span>
+        <span class="stat" id="lastHint">全卷共 58 题 · 建议先学完模块再来做全卷</span>
+      </div>
+
+      <div class="study-tip">先读「学习」里的模块卡片，再用模块下方的「练本模块」做对应题，记得更牢。</div>
+    </div>
+
+    <div id="quizView" class="quiz-wrap" hidden>
+      <div class="quiz-top">
+        <button type="button" class="icon-btn" id="exitBtn" aria-label="退出练习">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <span class="quiz-mode" id="quizLabel">练习</span>
+        <span class="quiz-pos" id="quizPos">0 / 0</span>
+        <button type="button" class="btn ghost small" id="submitBtn">交卷</button>
+      </div>
+      <div class="quiz-bar"><i id="quizBar"></i></div>
+      <div class="q-card" id="qCard"></div>
+      <div class="quiz-foot">
+        <button type="button" class="btn ghost" id="prevBtn">上一题</button>
+        <button type="button" class="btn primary" id="nextBtn">下一题</button>
+      </div>
+    </div>
+
+    <div id="resultView" class="result-wrap" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <span>内容整理自《Oracle 19c 基础测试卷》· 仅用于学习</span>
+  <span>进度与错题保存在本机浏览器</span>
+</footer>
+
+<script>
+/* ========== 小工具 ========== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const LS = {
+  get(k, d) {
+    try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }
+    catch (e) { return d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+};
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function fmt(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.6 2.6L16.4 9"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  fill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.4-1.1L19 8.3a2.35 2.35 0 0 0-3.3-3.3L5.1 15.6 4 20z"/><path d="M13.4 6.2l3.3 3.3"/></svg>',
+  mc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.2" cy="7" r="1.4"/><circle cx="6.2" cy="12" r="1.4"/><circle cx="6.2" cy="17" r="1.4"/><path d="M10.5 7h9M10.5 12h9M10.5 17h9"/></svg>',
+  sa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 16h6"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'
+};
+
+/* ========== 学习模块 ========== */
+const modules = [
+  {
+    id: "m1", num: "01", title: "实例与内存结构", sub: "Instance · SGA / PGA · 后台进程 · 启动阶段",
+    refs: ["f2", "f20", "q1", "q2", "q13", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q29", "q30", "s36"],
+    cards: [
+      {
+        id: "m1c1", title: "实例与数据库：先分清两个层面",
+        points: [
+          "实例 = 内存结构（SGA、PGA）+ 一组后台进程，活在内存里，重启或断电即消失。",
+          "数据库 = 磁盘上的物理文件（数据文件、控制文件、联机日志等），数据持久保存。",
+          "完整数据库 = 实例 + 磁盘上的数据；两者是「活的进程」和「存的文件」的关系。",
+          "监听器 Listener 是独立进程，只负责接收客户端连接，不属于实例。"
+        ],
+        code: "SELECT instance_name, status\nFROM   v$instance;",
+        tip: "一句话：实例是活的，数据库是存的。"
+      },
+      {
+        id: "m1c2", title: "内存：SGA 共享，PGA 私有",
+        points: [
+          "SGA 由所有会话共享，核心组件：Buffer Cache（数据块缓存）、Shared Pool（SQL 与字典缓存）、Redo Log Buffer、Large Pool。",
+          "PGA 是每个会话 / 服务器进程私有：排序区、哈希连接区等。",
+          "排序量太大、PGA 放不下时，会写入临时表空间（temp）。",
+          "`SHOW PARAMETER sga_target` 查看 SGA 目标大小，`pga_aggregate_target` 对应 PGA。"
+        ],
+        code: "SHOW PARAMETER sga_target;\nSHOW PARAMETER pga_aggregate_target;",
+        tip: "SGA 大家共用；PGA 一人一份。"
+      },
+      {
+        id: "m1c3", title: "后台进程分工",
+        points: [
+          "DBWn：把 Buffer Cache 中的脏块异步写入数据文件。",
+          "LGWR：把 Redo Log Buffer 写入联机重做日志；COMMIT 时必须先完成这一步。",
+          "CKPT：更新检查点信息；SMON：实例恢复、清理临时段；PMON：清理异常会话与资源。",
+          "ARCn：归档模式下把写满的联机日志复制为归档日志。"
+        ],
+        code: "SELECT name, description\nFROM   v$bgprocess\nWHERE  paddr <> '00';",
+        tip: "DBWn 写数据块，LGWR 写日志，SMON 做恢复，PMON 善后。"
+      },
+      {
+        id: "m1c4", title: "启动三阶段：NOMOUNT → MOUNT → OPEN",
+        points: [
+          "NOMOUNT：读参数文件，分配内存并启动后台进程，不读控制文件。",
+          "MOUNT：读控制文件，知道数据文件与日志的位置，但尚未打开数据文件。",
+          "OPEN：打开数据文件和联机日志，可以正常读写；`ALTER DATABASE OPEN;` 从 MOUNT 推进到 OPEN。",
+          "维护场景常先 `STARTUP MOUNT`，做完恢复再打开。"
+        ],
+        code: "STARTUP NOMOUNT;\nSTARTUP MOUNT;\nALTER DATABASE OPEN;",
+        tip: "开灯 → 看图纸 → 开门：NOMOUNT → MOUNT → OPEN。"
+      }
+    ]
+  },
+  {
+    id: "m2", num: "02", title: "存储结构", sub: "Tablespace · Datafile · Controlfile · Redo / Archive",
+    refs: ["f3", "f4", "f11", "q4", "q5", "q6", "q15", "q26", "q27"],
+    cards: [
+      {
+        id: "m2c1", title: "表空间与数据文件",
+        points: [
+          "表空间是逻辑存储容器，数据文件是它对应的物理文件；默认数据文件扩展名是 `.dbf`。",
+          "一个数据文件只能属于一个表空间；一个表空间可以包含多个数据文件。",
+          "建表空间：`CREATE TABLESPACE app_tbs DATAFILE '...' SIZE 100M AUTOEXTEND ON;`",
+          "扩容：`ALTER TABLESPACE app_tbs ADD DATAFILE '...' SIZE 100M;`"
+        ],
+        code: "CREATE TABLESPACE app_tbs\n  DATAFILE '/u01/app/oracle/oradata/app01.dbf'\n  SIZE 100M AUTOEXTEND ON;\n\nALTER TABLESPACE app_tbs\n  ADD DATAFILE '/u01/app/oracle/oradata/app02.dbf' SIZE 100M;",
+        tip: "逻辑表空间，物理数据文件，一对多。"
+      },
+      {
+        id: "m2c2", title: "控制文件：数据库的地图",
+        points: [
+          "很小的二进制文件，记录数据库名 / DBID、数据文件与日志文件位置、检查点 SCN、RMAN 备份信息。",
+          "不存放业务表的行数据——行数据在数据文件的数据块里。",
+          "控制文件极其关键，生产环境要多路复用（多份放在不同磁盘）。",
+          "`SHOW PARAMETER control_files` 可以查看控制文件位置。"
+        ],
+        code: "SHOW PARAMETER control_files;",
+        tip: "控制文件只记结构和位置，永远不含业务行数据。"
+      },
+      {
+        id: "m2c3", title: "联机日志与归档模式",
+        points: [
+          "联机重做日志循环记录所有变更（redo），崩溃后用它前滚恢复。",
+          "默认 NOARCHIVELOG：日志写满后被覆盖，只能做冷备份。",
+          "开启 ARCHIVELOG 后，ARCn 把日志归档，才支持在线热备份与时间点恢复。",
+          "查看模式：`SELECT log_mode FROM v$database;`"
+        ],
+        code: "SELECT log_mode FROM v$database;\nARCHIVE LOG LIST;",
+        tip: "要热备、要恢复到某一刻，必须开归档。"
+      },
+      {
+        id: "m2c4", title: "临时表空间：排序的「缓冲区」",
+        points: [
+          "存放排序、哈希连接等中间结果，以及临时表 / 临时段。",
+          "排序内存（PGA）不足时会「落盘」到临时表空间。",
+          "临时文件用 `DBA_TEMP_FILES` 查看，不属于永久业务数据。",
+          "查询大表时的磁盘排序、临时段增长，都应关注临时表空间容量。"
+        ],
+        code: "SELECT file_name, bytes/1024/1024 AS mb\nFROM   dba_temp_files;",
+        tip: "看到排序溢出、临时段，就想到临时表空间。"
+      }
+    ]
+  },
+  {
+    id: "m3", num: "03", title: "用户、权限与角色", sub: "User · Privilege · Role · GRANT / REVOKE",
+    refs: ["f10", "q7", "q9", "q10", "s37"],
+    cards: [
+      {
+        id: "m3c1", title: "创建用户",
+        points: [
+          "`CREATE USER abc IDENTIFIED BY abc_123456;` 只创建账号。",
+          "新用户默认没有任何权限，连登录都要额外授予 `CREATE SESSION`。",
+          "通常还要指定默认表空间与配额：`DEFAULT TABLESPACE app_tbs QUOTA UNLIMITED ON app_tbs`。",
+          "查用户：`SELECT username, account_status FROM dba_users;`"
+        ],
+        code: "CREATE USER abc IDENTIFIED BY abc_123456\n  DEFAULT TABLESPACE app_tbs\n  QUOTA UNLIMITED ON app_tbs;",
+        tip: "建用户 ≠ 给权限，权限要单独授。"
+      },
+      {
+        id: "m3c2", title: "权限、角色与授权",
+        points: [
+          "系统权限：对数据库操作，如 `CREATE SESSION`、`CREATE TABLE`。",
+          "对象权限：对具体对象操作，如 `SELECT ON hr.emp`。",
+          "CONNECT、RESOURCE、DBA 是预定义角色，不是单个权限；DBA 权限极高。",
+          "授权 `GRANT DBA TO abc;`，回收 `REVOKE DBA FROM abc;`，遵循最小权限原则。"
+        ],
+        code: "GRANT CONNECT, RESOURCE TO abc;\nGRANT DBA TO abc;\nREVOKE DBA FROM abc;",
+        tip: "GRANT 给，REVOKE 收，一对反向操作。"
+      },
+      {
+        id: "m3c3", title: "查权限：授完记得验证",
+        points: [
+          "`DBA_SYS_PRIVS`：用户拥有的系统权限；`DBA_ROLE_PRIVS`：拥有的角色。",
+          "`DBA_TAB_PRIVS`：对象权限；`DBA_USERS`：账号状态。",
+          "回收权限后，用这些视图确认是否真的生效。"
+        ],
+        code: "SELECT * FROM dba_role_privs WHERE grantee = 'ABC';\nSELECT * FROM dba_sys_privs  WHERE grantee = 'ABC';",
+        tip: "授完权别急着走，查一眼视图确认。"
+      }
+    ]
+  },
+  {
+    id: "m4", num: "04", title: "SQL、表对象与事务", sub: "DDL / DML · Constraint · Index · View · ROWNUM · COMMIT",
+    refs: ["f5", "f6", "f7", "f8", "f9", "f12", "f18", "f19", "q3", "q8", "q11", "q14", "q34", "q35"],
+    cards: [
+      {
+        id: "m4c1", title: "SQL 分类：DDL / DML / DCL / TCL",
+        points: [
+          "DDL：`CREATE / ALTER / DROP / TRUNCATE`，定义结构，会自动提交。",
+          "DML：`INSERT / UPDATE / DELETE / MERGE`，操作数据。",
+          "DCL：`GRANT / REVOKE`；TCL：`COMMIT / ROLLBACK / SAVEPOINT`；查询用 `SELECT`。",
+          "考点常问「哪个是 DDL」：CREATE TABLE 是；SELECT、INSERT、GRANT 都不是。"
+        ],
+        code: "CREATE TABLE t (id NUMBER PRIMARY KEY);  -- DDL\nINSERT INTO t VALUES (1);                -- DML\nGRANT SELECT ON t TO abc;               -- DCL",
+        tip: "定义结构 DDL，动数据 DML，管权限 DCL。"
+      },
+      {
+        id: "m4c2", title: "表与五类约束",
+        points: [
+          "建表：`CREATE TABLE t (id NUMBER PRIMARY KEY, name VARCHAR2(50) NOT NULL);`",
+          "指定表空间：`CREATE TABLE t (...) TABLESPACE app_tbs;`",
+          "主键 / 唯一 / 非空 / 检查 / 外键五类约束；外键保证子表引用父表中存在的行。",
+          "Oracle 建外键不会自动给子表列建索引，需要时手动创建。"
+        ],
+        code: "CREATE TABLE emp (\n  empno NUMBER PRIMARY KEY,\n  deptno NUMBER REFERENCES dept(deptno),\n  ename  VARCHAR2(30) NOT NULL\n) TABLESPACE app_tbs;",
+        tip: "外键防孤儿数据，但不等于索引。"
+      },
+      {
+        id: "m4c3", title: "索引与视图",
+        points: [
+          "索引加速 `WHERE` / `JOIN`，常用 B*Tree；选择性高的列收益大。",
+          "大表（如 300 万行）查询慢，可在常用过滤列上建索引；索引过多会拖慢 DML。",
+          "视图把复杂查询封装成逻辑表，本身通常不存数据，可简化查询、控制访问。",
+          "建索引 `CREATE INDEX ...`，建视图 `CREATE VIEW ...`。"
+        ],
+        code: "CREATE INDEX idx_emp_dept ON emp(deptno);\nCREATE VIEW v_emp AS\n  SELECT empno, ename FROM emp WHERE deptno = 10;",
+        tip: "索引是目录，视图是窗口。"
+      },
+      {
+        id: "m4c4", title: "ROWNUM、ROWID 与 dual",
+        points: [
+          "ROWNUM 在结果行生成时从 1 依次编号，不是物理地址；物理地址是 ROWID。",
+          "`WHERE ROWNUM <= 5` 取前 5 行，但不保证顺序；要排序取前 N 必须用子查询先 ORDER BY。",
+          "dual 是单行单列伪表，用于取常量或函数值，如 `SELECT SYSDATE FROM dual;`",
+          "SYSDATE 返回数据库服务器时间，不是客户端时间。"
+        ],
+        code: "SELECT * FROM (\n  SELECT * FROM emp ORDER BY sal DESC\n) WHERE ROWNUM <= 5;",
+        tip: "ROWNUM 先取行再编号，所以排序要包一层子查询。"
+      },
+      {
+        id: "m4c5", title: "事务控制：COMMIT 与 ROLLBACK",
+        points: [
+          "COMMIT：把事务修改永久生效，释放锁，结束事务；redo 由 LGWR 写盘。",
+          "ROLLBACK：利用 undo 撤销未提交的修改，释放锁，结束事务。",
+          "SAVEPOINT 可做部分回滚：`ROLLBACK TO sp1;`",
+          "DDL 语句会隐式提交，执行前要想清楚。"
+        ],
+        code: "UPDATE emp SET sal = sal + 100 WHERE deptno = 10;\nCOMMIT;",
+        tip: "提交靠 redo，回滚靠 undo。"
+      }
+    ]
+  },
+  {
+    id: "m5", num: "05", title: "数据字典与动态视图", sub: "DBA_ / ALL_ / USER_ · V$ 视图",
+    refs: ["f13", "f14", "f15", "f17", "q2", "q27"],
+    cards: [
+      {
+        id: "m5c1", title: "三大前缀：DBA_ / ALL_ / USER_",
+        points: [
+          "`DBA_`：全库所有对象，需要 DBA 权限。",
+          "`ALL_`：当前用户有权访问的对象。",
+          "`USER_`：当前用户自己拥有的对象。",
+          "同一张表可能在三个前缀下都能查到，但范围不同。"
+        ],
+        code: "SELECT table_name FROM dba_tables;   -- 全库\nSELECT table_name FROM all_tables;   -- 可访问\nSELECT table_name FROM user_tables;  -- 自己的",
+        tip: "DBA 全库、ALL 可访问、USER 自己的。"
+      },
+      {
+        id: "m5c2", title: "常用数据字典视图",
+        points: [
+          "`DBA_USERS`：所有用户；`DBA_OBJECTS`：表、索引、视图等对象元数据。",
+          "`DBA_DATA_FILES`：数据文件、所属表空间、路径、大小、自动扩展。",
+          "`DBA_TABLESPACES` / `DBA_FREE_SPACE`：表空间与剩余空间。",
+          "`DBA_TEMP_FILES`：临时文件。"
+        ],
+        code: "SELECT file_name, tablespace_name,\n       bytes/1024/1024 AS mb\nFROM   dba_data_files;",
+        tip: "查「有哪些」用 DBA_ 视图，查「正在发生什么」用 V$ 视图。"
+      },
+      {
+        id: "m5c3", title: "动态性能视图 V$",
+        points: [
+          "V$ 开头的是动态性能视图，内容来自实例内存，实例关闭后消失。",
+          "常见：`V$INSTANCE`（实例名、状态、启动时间）、`V$SESSION`、`V$SQL`、`V$SGA`。",
+          "查看当前实例名最直接：`SELECT instance_name FROM v$instance;`",
+          "V$ 视图属于动态性能视图，不是数据字典表、用户表或外部表。"
+        ],
+        code: "SELECT instance_name, status, startup_time\nFROM   v$instance;",
+        tip: "数据字典看「有什么」，动态视图看「正在发生什么」。"
+      }
+    ]
+  },
+  {
+    id: "m6", num: "06", title: "ASM 与多租户", sub: "Automatic Storage Management · CDB / PDB",
+    refs: ["f16", "q12", "q23", "q24", "q25"],
+    cards: [
+      {
+        id: "m6c1", title: "ASM 自动存储管理",
+        points: [
+          "ASM = Automatic Storage Management，Oracle 的自动存储管理，用磁盘组（Disk Group）替代文件系统。",
+          "ASM 实例只管存储；数据库实例负责 SQL 解析、执行与事务，二者分工不同。",
+          "冗余级别：EXTERNAL（不镜像，靠外部 RAID）、NORMAL（2 份，双向镜像）、HIGH（3 份，三向镜像）。",
+          "数据分布在多个故障组（failure group），防止单点磁盘故障。"
+        ],
+        code: "SELECT name, type, total_mb, free_mb\nFROM   v$asm_diskgroup;",
+        tip: "ASM 管盘，DB 管 SQL；冗余记 1 / 2 / 3 份。"
+      },
+      {
+        id: "m6c2", title: "CDB 与 PDB",
+        points: [
+          "多租户架构：一个 CDB（容器数据库）对应一个实例和一套物理文件。",
+          "PDB 是可插拔数据库，多个 PDB 共享同一个实例；应用数据应放在 PDB 中。",
+          "CDB$ROOT 存放系统元数据与公共对象，不放业务数据。",
+          "切换容器：`ALTER SESSION SET CONTAINER = pdb1;`，客户端也可用服务名直接连 PDB。"
+        ],
+        code: "ALTER SESSION SET CONTAINER = pdb1;\nSHOW CON_NAME;",
+        tip: "CDB 是大容器，PDB 是里面的小库。"
+      }
+    ]
+  },
+  {
+    id: "m7", num: "07", title: "网络与运维工具", sub: "Listener · tnsnames · RMAN · AWR / ASH",
+    refs: ["f1", "q28", "q31", "q32", "q33"],
+    cards: [
+      {
+        id: "m7c1", title: "监听与客户端解析",
+        points: [
+          "服务端 `listener.ora` 配置监听协议、地址与端口，默认端口 1521。",
+          "客户端 `tnsnames.ora` 把网络服务名解析为连接描述符（主机、端口、服务名）。",
+          "`lsnrctl status` 查看监听状态，`tnsping` 测试服务名解析。",
+          "监听器独立于实例，实例没起来时监听仍可能在运行。"
+        ],
+        code: "lsnrctl status\nlsnrctl start\ntnsping ORCLPDB1",
+        tip: "服务端 listener，客户端 tnsnames，一收一发。"
+      },
+      {
+        id: "m7c2", title: "RMAN 与性能诊断",
+        points: [
+          "RMAN（Recovery Manager）是 Oracle 官方备份恢复工具，支持全备、增量、归档备份。",
+          "AWR / ASH 报告用于性能分析与等待事件诊断，定位瓶颈，而不是做备份。",
+          "告警日志、ADR 目录是排查启动与错误的第一现场。",
+          "常用：`SELECT log_mode FROM v$database;` 确认归档状态。"
+        ],
+        code: "RMAN> BACKUP DATABASE PLUS ARCHIVELOG;",
+        tip: "RMAN 管备份恢复，AWR / ASH 管性能诊断。"
+      }
+    ]
+  },
+  {
+    id: "m8", num: "08", title: "安装 Oracle 19c 的总体过程", sub: "准备 · 安装 · 建库 · 验证",
+    refs: ["s38"],
+    cards: [
+      {
+        id: "m8c1", title: "安装前准备",
+        points: [
+          "确认 Linux 版本、内存、swap、磁盘空间满足要求，安装依赖包。",
+          "调整内核参数（如 semmni、shmmax 等）与 `limits.conf`。",
+          "创建 `oinstall`、`dba` 组和 `oracle` 用户，建立 `/u01` 等目录并授权。",
+          "设置环境变量 `ORACLE_BASE`、`ORACLE_HOME`、`ORACLE_SID`、`PATH`、`LD_LIBRARY_PATH`。"
+        ],
+        code: "# 以 root 检查依赖与目录\ngroupadd -g 54321 oinstall\ngroupadd -g 54322 dba\nuseradd -g oinstall -G dba oracle",
+        tip: "装库先装环境：包、参数、用户组、目录、环境变量。"
+      },
+      {
+        id: "m8c2", title: "装软件、配监听、建库",
+        points: [
+          "上传并解压安装包，运行 `runInstaller`（图形或静默响应文件）。",
+          "安装过程中按提示用 root 执行 `root.sh`。",
+          "用 `netca` 配置监听，用 `dbca` 创建数据库（如 CDB + PDB）。",
+          "常见顺序：装软件 → root.sh → 建监听 → 建库 → 验证。"
+        ],
+        code: "./runInstaller\n# 按提示以 root 执行\n/u01/app/oraInventory/orainstRoot.sh\nnetca\ndbca",
+        tip: "先装软件，再建监听，最后建库。"
+      },
+      {
+        id: "m8c3", title: "安装后验证",
+        points: [
+          "`sqlplus / as sysdba` 登录，执行 `SELECT instance_name, status FROM v$instance;`",
+          "`SELECT name, open_mode FROM v$database;` 确认数据库已 OPEN。",
+          "`lsnrctl status` 看监听与实例注册情况。",
+          "检查 `DBA_USERS`、告警日志，确认没有报错。"
+        ],
+        code: "sqlplus / as sysdba\nSELECT instance_name, status FROM v$instance;\nSELECT name, open_mode FROM v$database;",
+        tip: "能登录、能查视图、监听正常，才算装好。"
+      }
+    ]
+  }
+];
+
+/* ========== 填空题（20） ========== */
+const fill = [
+  { id: "f1", kind: "fill", n: 1, q: "Oracle 数据库默认监听端口是 ______。", accept: ["1521"], answer: "1521", exp: "默认端口 1521，由服务端 listener.ora 配置。EM Express 常用端口是 5500，不要混淆。" },
+  { id: "f2", kind: "fill", n: 2, q: "Oracle 实例由 SGA 和一组 ______ 进程组成。", keys: [["后台", "background"]], answer: "后台（background）进程", exp: "后台进程包括 DBWn、LGWR、CKPT、SMON、PMON、ARCn 等，与 SGA 一起构成实例。" },
+  { id: "f3", kind: "fill", n: 3, q: "数据最终落到持久化的文件上，默认的数据文件扩展名是 ______（写扩展名）。", accept: [".dbf", "dbf"], answer: ".dbf", exp: "数据文件默认扩展名 .dbf；参数文件常为 .ora，归档日志的扩展名取决于配置（常见 .arc）。" },
+  { id: "f4", kind: "fill", n: 4, q: "Oracle 中完整的数据库 = 实例 + ______ 上的数据。", keys: [["磁盘", "硬盘", "disk"]], answer: "磁盘（持久存储）", exp: "实例 = 内存 + 进程（易失）；数据库 = 磁盘上的数据（持久）。完整数据库两者都要有。" },
+  { id: "f5", kind: "fill", n: 5, q: "创建表的 SQL 是：CREATE ______ …。", accept: ["table", "createtable"], answer: "TABLE", exp: "CREATE TABLE 表名 (列 类型 ...); 属于 DDL，会自动提交事务。" },
+  { id: "f6", kind: "fill", n: 6, q: "统计 OWNER 为 abc、表名为 abc 的表有多少条记录的 SQL：______。", accept: ["selectcount(*)fromabc.abc", "selectcount(1)fromabc.abc"], answer: "SELECT COUNT(*) FROM abc.abc;", exp: "格式为「模式名.表名」。标识符默认存为大写；若建表时用了双引号，引用时也必须带双引号并按原大小写书写。" },
+  { id: "f7", kind: "fill", n: 7, q: "SELECT * FROM dual; 中 dual 是一张 ______ 表。", keys: [["单行", "一行", "单记录", "伪表"]], answer: "单行（伪）表", exp: "dual 是 Oracle 提供的单行单列伪表（DUMMY = 'X'），常用于取常量或函数值，如 SELECT SYSDATE FROM dual;" },
+  { id: "f8", kind: "fill", n: 8, q: "把事务的修改永久生效用 ______。", accept: ["commit"], answer: "COMMIT", exp: "COMMIT 提交事务：修改永久生效、释放锁、结束事务；DDL 语句也会隐式提交。" },
+  { id: "f9", kind: "fill", n: 9, q: "撤销当前未提交事务用 ______。", accept: ["rollback"], answer: "ROLLBACK", exp: "ROLLBACK 借助 undo 撤销未提交的修改；可用 ROLLBACK TO 保存点 做部分回滚。" },
+  { id: "f10", kind: "fill", n: 10, q: "创建用户的 SQL：CREATE ______ 用户名 …。", accept: ["user", "createuser"], answer: "USER", exp: "CREATE USER abc IDENTIFIED BY 密码; 新建用户默认无权限，需额外授予 CREATE SESSION 才能登录。" },
+  { id: "f11", kind: "fill", n: 11, q: "创建表空间命令的关键字是 ______。", keys: [["tablespace"]], answer: "CREATE TABLESPACE", exp: "CREATE TABLESPACE app_tbs DATAFILE '...' SIZE 100M AUTOEXTEND ON; 数据文件可以自动扩展。" },
+  { id: "f12", kind: "fill", n: 12, q: "创建索引命令的关键字是 ______。", keys: [["index"]], answer: "CREATE INDEX", exp: "CREATE INDEX idx ON tab(col); 适合建在高选择性、经常出现在 WHERE / JOIN 中的列上。" },
+  { id: "f13", kind: "fill", n: 13, q: "SQL 中 SELECT username FROM dba_users 的用途是：______。", keys: [["用户"], ["查询", "查看", "列出", "显示", "查"]], answer: "查看数据库中的所有用户", exp: "除用户名外，dba_users 还能看账号状态（OPEN / LOCKED）、创建时间、默认表空间等。" },
+  { id: "f14", kind: "fill", n: 14, q: "SQL 中 DBA_OBJECTS 这张数据字典视图的用途是：______。", keys: [["对象"], ["查询", "查看", "列出", "显示", "查"]], answer: "查看数据库中的所有对象（表、索引、视图等）", exp: "DBA_OBJECTS 记录对象元数据：对象名、类型（TABLE / INDEX / VIEW）、所属用户、状态、创建时间等。" },
+  { id: "f15", kind: "fill", n: 15, q: "SQL 中 DBA_DATA_FILES 这张数据字典视图的用途是：______。", keys: [["数据文件"], ["查询", "查看", "列出", "显示", "查"]], answer: "查看数据文件的信息（所属表空间、路径、大小等）", exp: "可查文件号、所属表空间、路径、大小、是否自动扩展及最大大小。" },
+  { id: "f16", kind: "fill", n: 16, q: "Oracle ASM 中的 ASM 指 ______ 管理。", keys: [["自动", "automatic"], ["存储", "storage"]], answer: "Automatic Storage Management（自动存储管理）", exp: "ASM 用磁盘组替代文件系统管理数据文件，NORMAL 为 2 份镜像，HIGH 为 3 份。" },
+  { id: "f17", kind: "fill", n: 17, q: "数据字典视图的三大前缀是 ______、______、______。", keys: [["dba"], ["all"], ["user"]], answer: "DBA_、ALL_、USER_", exp: "DBA_ 全库；ALL_ 当前用户可访问；USER_ 当前用户拥有。" },
+  { id: "f18", kind: "fill", n: 18, q: "一张普通表有 300 万条数据，查询非常慢，可以根据情况在这张表中增加 ______ 来提高查询效率。", keys: [["索引", "index"]], answer: "索引（INDEX）", exp: "在高选择性、常用作过滤或连接的列上建索引，可减少全表扫描；索引过多会增加 DML 维护成本。" },
+  { id: "f19", kind: "fill", n: 19, q: "把一条复杂查询封装成逻辑表的对象是 ______。", keys: [["视图", "view"]], answer: "视图（VIEW）", exp: "视图基于查询定义，普通视图本身不存数据，可简化复杂查询并控制访问范围。" },
+  { id: "f20", kind: "fill", n: 20, q: "查看数据库当前实例名的动态性能视图是 ______。", keys: [["v$instance"]], answer: "V$INSTANCE", exp: "V$INSTANCE 可查 INSTANCE_NAME、STATUS、STARTUP_TIME 等，是动态性能视图。" }
+];
+
+/* ========== 单项选择题（35） ========== */
+const mc = [
+  {
+    id: "q1", kind: "mc", n: 1, q: "下列关于「实例 Instance」的说法正确的是？",
+    options: ["内存结构 + 后台进程，断电消失", "就是磁盘上的数据文件", "等同于一个表空间", "等同于监听器"],
+    answer: "A",
+    why: [
+      "实例是内存结构（SGA、PGA）与一组后台进程的集合，运行在内存中，实例重启或断电后即消失——这正是实例与数据库的根本区别。",
+      "磁盘上的数据文件属于「数据库」这一持久层，实例关闭后数据仍在。",
+      "表空间是数据库内部的逻辑存储容器，一个实例可以操作多个表空间，二者不在同一层。",
+      "监听器是独立的网络服务进程（LSNRCTL 管理），负责接收客户端连接，不属于实例。"
+    ],
+    exp: "抓住主线：内存 + 进程 = 实例，磁盘文件 = 数据库。"
+  },
+  {
+    id: "q2", kind: "mc", n: 2, q: "V$INSTANCE 属于哪类视图？",
+    options: ["动态性能视图", "数据字典表", "普通用户表", "外部表"],
+    answer: "A",
+    why: [
+      "V$ 开头的视图是动态性能视图，内容来自实例内存（X$ 表），实例启动时存在、关闭后消失。",
+      "数据字典视图以 DBA_、ALL_、USER_ 开头，如 DBA_USERS。",
+      "普通用户表由用户自己创建，V$ 不是用户表。",
+      "外部表的数据存放在操作系统文件中，需要外部表定义，与 V$ 无关。"
+    ],
+    exp: "V$INSTANCE 常用于查看实例名、状态和启动时间。"
+  },
+  {
+    id: "q3", kind: "mc", n: 3, q: "伪列 ROWNUM 的特点是？",
+    options: ["表示物理行地址", "等价于 ROWID", "结果生成时从 1 依次编号", "自动排序"],
+    answer: "C",
+    why: [
+      "表示物理行地址的是 ROWID，不是 ROWNUM。",
+      "ROWNUM 是查询结果生成时的行序号；ROWID 才唯一标识一行数据的物理位置。",
+      "ROWNUM 在结果集生成过程中从 1 开始依次分配，是「取前 N 行」的常用手段。",
+      "ROWNUM 不会自动排序；要排序必须显式写 ORDER BY，且 Top-N 需要子查询。"
+    ],
+    exp: "ROWNUM 在行被选出时编号，因此只有 WHERE ROWNUM <= n 才能稳定取到前 n 行。"
+  },
+  {
+    id: "q4", kind: "mc", n: 4, q: "控制文件（control file）记录的内容不包括？",
+    options: ["数据库名与 DBID", "数据文件与日志文件位置", "业务表的具体行数据", "检查点 SCN"],
+    answer: "C",
+    why: [
+      "数据库名、DBID 是控制文件最基础的信息。",
+      "所有数据文件与联机重做日志的名称、位置都记录在控制文件中。",
+      "业务表的具体行数据存放在数据文件的数据块里；控制文件只有元数据，绝不含行数据。",
+      "检查点 SCN、RMAN 备份信息也会记录在控制文件中。"
+    ],
+    exp: "控制文件是「数据库的地图」，只管结构与位置，不存业务数据。"
+  },
+  {
+    id: "q5", kind: "mc", n: 5, q: "联机重做日志（online redo log）的主要作用是？",
+    options: ["存放业务数据", "保证崩溃后可恢复（先写日志）", "存放备份集", "管理用户密码"],
+    answer: "B",
+    why: [
+      "业务数据最终写在数据文件的数据块中，而不是重做日志里。",
+      "联机重做日志记录所有变更（redo），崩溃后先用它前滚恢复，体现「先写日志（WAL）」原则。",
+      "备份集由 RMAN 写到备份介质，不在联机日志中。",
+      "用户与密码保存在数据字典里，与 redo 无关。"
+    ],
+    exp: "redo 保证「崩溃可恢复」，数据块可以稍后再刷盘。"
+  },
+  {
+    id: "q6", kind: "mc", n: 6, q: "归档模式 ARCHIVELOG 开启后，才能支持？",
+    options: ["只读查询", "创建索引", "启动实例", "热备份与时间点恢复"],
+    answer: "D",
+    why: [
+      "只读查询在 NOARCHIVELOG 下同样可以做。",
+      "建索引与归档模式无关。",
+      "启动实例不依赖归档模式。",
+      "只有开启 ARCHIVELOG，才能在线（热）备份，并利用归档日志做不完全恢复 / 时间点恢复。"
+    ],
+    exp: "生产库一般必须开归档，否则只能冷备份，也无法恢复到某一时刻。"
+  },
+  {
+    id: "q7", kind: "mc", n: 7, q: "CREATE USER tom IDENTIFIED BY pwd; 执行之后，tom 默认？",
+    options: ["自动拥有 DBA 权限", "自动能建表", "没有任何权限，需另行授权", "自动能远程登录"],
+    answer: "C",
+    why: [
+      "不会自动获得 DBA，DBA 是最高权限角色，必须显式授予。",
+      "建表需要 CREATE TABLE 系统权限或 RESOURCE 角色，新用户默认没有。",
+      "Oracle 新建用户默认没有任何权限，连登录都需要额外授予 CREATE SESSION。",
+      "远程登录同样需要 CREATE SESSION，并且网络 / 监听可达。"
+    ],
+    exp: "CREATE USER 只创建账号，权限要按最小权限原则逐个授予。"
+  },
+  {
+    id: "q8", kind: "mc", n: 8, q: "把表建在指定的表空间，应在 CREATE TABLE 中加？",
+    options: ["USING INDEX", "TABLESPACE 子句", "STORAGE 子句", "CLUSTER 子句"],
+    answer: "B",
+    why: [
+      "USING INDEX 用于约束关联索引的表空间或存储参数，不是把表放进表空间。",
+      "CREATE TABLE ... TABLESPACE app_tbs 才能指定表所在表空间。",
+      "STORAGE 子句用于调整区（extent）分配，不是指定表空间。",
+      "CLUSTER 子句用于聚簇表，与普通表指定表空间无关。"
+    ],
+    exp: "语法示例：CREATE TABLE t (...) TABLESPACE app_tbs;"
+  },
+  {
+    id: "q9", kind: "mc", n: 9, q: "GRANT CONNECT, RESOURCE TO tom; 中 CONNECT / RESOURCE 是？",
+    options: ["系统权限名", "表名", "角色 role", "数据文件"],
+    answer: "C",
+    why: [
+      "它们不是单个系统权限，而是预定义角色（role），内部包含若干系统权限。",
+      "它们不是表名。",
+      "CONNECT、RESOURCE、DBA 都是 Oracle 预定义角色：CONNECT 主要含 CREATE SESSION，RESOURCE 含建表等权限。",
+      "与数据文件无关。"
+    ],
+    exp: "GRANT 角色 TO 用户，是角色授权最常见的用法。"
+  },
+  {
+    id: "q10", kind: "mc", n: 10, q: "撤销权限应使用？",
+    options: ["REVOKE", "GRANT", "DENY", "DROP"],
+    answer: "A",
+    why: [
+      "REVOKE 用于回收权限或角色，例如 REVOKE DBA FROM abc;",
+      "GRANT 是授予，方向相反。",
+      "DENY 不是 Oracle 语法（常见于 SQL Server）。",
+      "DROP 用于删除对象（表、用户等），不用于回收权限。"
+    ],
+    exp: "授权 GRANT，回收 REVOKE，成对记忆。"
+  },
+  {
+    id: "q11", kind: "mc", n: 11, q: "SELECT * FROM emp WHERE ROWNUM <= 5; 返回？",
+    options: ["第 5 行以后的数据", "空结果", "报语法错", "前 5 行（不保证排序）"],
+    answer: "D",
+    why: [
+      "条件筛选的是行号 <= 5，不是跳过前 5 行。",
+      "表中有数据时不会为空。",
+      "语法完全合法。",
+      "返回结果集的前 5 行，但由于没有 ORDER BY，具体是哪 5 行并不保证。"
+    ],
+    exp: "要取「按某列排序后的前 5 行」，需 SELECT * FROM (SELECT ... ORDER BY ...) WHERE ROWNUM <= 5;"
+  },
+  {
+    id: "q12", kind: "mc", n: 12, q: "Oracle 的数据库实例（DBMS）与 ASM 的关系是？",
+    options: ["ASM 就是数据库实例", "ASM 替代监听器", "ASM 只管网络", "ASM 管存储，数据库实例管 SQL 与事务"],
+    answer: "D",
+    why: [
+      "ASM 是存储管理实例，不处理 SQL 与事务。",
+      "监听器负责网络连接，ASM 不替代它。",
+      "ASM 与网络无关，它管理磁盘组。",
+      "ASM 负责磁盘 / 存储管理，数据库实例负责 SQL 解析执行与事务，两者分工明确。"
+    ],
+    exp: "ASM 是「存储管家」，数据库实例才是「业务大脑」。"
+  },
+  {
+    id: "q13", kind: "mc", n: 13, q: "SHOW PARAMETER sga_target; 查看的是？",
+    options: ["表空间大小", "SGA 共享内存目标大小", "redo 日志大小", "监听端口"],
+    answer: "B",
+    why: [
+      "表空间大小查 DBA_DATA_FILES 或 DBA_TABLESPACES。",
+      "sga_target 是 SGA 的目标总大小（自动管理 SGA 各组件），单位字节，可用 SHOW PARAMETER 查看。",
+      "redo 日志相关的是 log_buffer 与日志文件大小，不是 sga_target。",
+      "监听端口在 listener.ora 中配置（默认 1521）。"
+    ],
+    exp: "参数查看三件套：SHOW PARAMETER、V$PARAMETER、V$SPPARAMETER。"
+  },
+  {
+    id: "q14", kind: "mc", n: 14, q: "外键（FOREIGN KEY）约束用来？",
+    options: ["保证子表引用的行在父表中存在", "加速查询", "自动建索引", "限定字段非空"],
+    answer: "A",
+    why: [
+      "外键约束保证子表引用的值在父表主键 / 唯一键中存在，维护引用完整性。",
+      "加速查询是索引的作用，不是外键。",
+      "Oracle 创建外键时不会自动在子表列上建索引，需要手动创建。",
+      "限定非空是 NOT NULL 约束。"
+    ],
+    exp: "外键防「孤儿数据」；父表删除受约束限制（也可用 ON DELETE CASCADE）。"
+  },
+  {
+    id: "q15", kind: "mc", n: 15, q: "Oracle 中，一个数据文件只能属于？",
+    options: ["一个表空间", "多个表空间", "一个用户", "一个监听器"],
+    answer: "A",
+    why: [
+      "一个数据文件只能属于一个表空间；反过来一个表空间可以包含多个数据文件。",
+      "数据文件不能跨表空间共享。",
+      "数据文件不属于某个用户，用户通过表空间配额使用空间。",
+      "与监听器无关。"
+    ],
+    exp: "逻辑上表空间，物理上数据文件，一对多关系。"
+  },
+  {
+    id: "q16", kind: "mc", n: 16, q: "PGA 与 SGA 的关键区别是？",
+    options: ["PGA 是共享池", "SGA 是会话私有的", "PGA 会话私有、SGA 共享", "两者没有区别"],
+    answer: "C",
+    why: [
+      "PGA 不是共享池；共享池属于 SGA。",
+      "SGA 由所有会话共享，不是私有。",
+      "PGA 为每个会话 / 服务器进程私有，SGA 由所有会话共享，这是关键区别。",
+      "两者用途与共享范围都不同。"
+    ],
+    exp: "SGA 共享（缓存、共享池、redo buffer），PGA 私有（排序、哈希）。"
+  },
+  {
+    id: "q17", kind: "mc", n: 17, q: "排序量太大、PGA 放不下时会写入？",
+    options: ["控制文件", "重做日志", "临时表空间", "归档日志"],
+    answer: "C",
+    why: [
+      "控制文件只存元数据。",
+      "重做日志记录变更，不存放排序中间结果。",
+      "排序 / 哈希连接需要的内存超过 PGA 时，会借用临时表空间落盘。",
+      "归档日志是历史 redo，与排序无关。"
+    ],
+    exp: "看到「排序溢出 / 临时段」就想到临时表空间。"
+  },
+  {
+    id: "q18", kind: "mc", n: 18, q: "DBWn 进程负责？",
+    options: ["把脏块刷入数据文件", "写重做日志", "监控会话", "归档日志"],
+    answer: "A",
+    why: [
+      "DBWn（Database Writer）负责把 Buffer Cache 中的脏块异步写入数据文件。",
+      "写 redo 是 LGWR 的职责。",
+      "监控会话、清理进程是 PMON。",
+      "归档由 ARCn 完成。"
+    ],
+    exp: "记忆：DBWn 写数据块，LGWR 写日志，CKPT 记检查点。"
+  },
+  {
+    id: "q19", kind: "mc", n: 19, q: "事务执行 COMMIT 时，必须立即写盘的是？",
+    options: ["数据文件的脏块", "Redo Log Buffer（由 LGWR 写入联机日志）", "控制文件", "临时段"],
+    answer: "B",
+    why: [
+      "数据文件的脏块不要求立即写盘，DBWn 会稍后异步刷出。",
+      "COMMIT 时必须由 LGWR 把 Redo Log Buffer 中该事务的 redo 写入联机日志，保证已提交事务不丢。",
+      "控制文件不需要在每次提交时写。",
+      "临时段与提交持久化无关。"
+    ],
+    exp: "日志先行：先保证 redo 落盘，事务才算提交成功。"
+  },
+  {
+    id: "q20", kind: "mc", n: 20, q: "LGWR 的职责是？",
+    options: ["刷脏块", "把 redo 写入联机重做日志", "做实例恢复", "生成归档日志"],
+    answer: "B",
+    why: [
+      "刷脏块是 DBWn。",
+      "LGWR 负责把 Redo Log Buffer 写入联机重做日志文件。",
+      "实例恢复由 SMON 完成。",
+      "归档由 ARCn 完成。"
+    ],
+    exp: "LGWR 在提交、日志缓冲满 1/3、每 3 秒等时机触发。"
+  },
+  {
+    id: "q21", kind: "mc", n: 21, q: "实例崩溃后的恢复主要由哪个进程完成？",
+    options: ["PMON", "DBWn", "LGWR", "SMON"],
+    answer: "D",
+    why: [
+      "PMON 负责清理异常会话与资源，不做实例恢复。",
+      "DBWn 只刷脏块，不负责恢复逻辑。",
+      "LGWR 写日志，不执行恢复。",
+      "SMON 在实例启动时执行实例恢复：用 redo 前滚，再用 undo 回滚未提交事务。"
+    ],
+    exp: "崩溃恢复口诀：SMON 前滚 + 回滚。"
+  },
+  {
+    id: "q22", kind: "mc", n: 22, q: "PMON 进程负责？",
+    options: ["清理异常断开的会话与资源", "写数据文件", "写 redo", "管理 ASM 磁盘"],
+    answer: "A",
+    why: [
+      "PMON 监控会话，会话异常终止时清理其资源、回滚未提交事务并释放锁。",
+      "写数据文件是 DBWn。",
+      "写 redo 是 LGWR。",
+      "ASM 磁盘由 ASM 实例管理。"
+    ],
+    exp: "PMON = 进程监控，负责善后。"
+  },
+  {
+    id: "q23", kind: "mc", n: 23, q: "CDB / PDB 架构中，一套 ______ 对应一套实例与物理文件。",
+    options: ["PDB", "CDB", "表空间", "监听器"],
+    answer: "B",
+    why: [
+      "一个 PDB 不是一套实例；多个 PDB 共享同一个 CDB 实例。",
+      "在 CDB / PDB 架构中，一个 CDB（容器数据库）对应一个实例和一套物理文件。",
+      "表空间只是逻辑存储单位。",
+      "监听器是网络组件。"
+    ],
+    exp: "CDB 是「大容器」，PDB 是其中可插拔的「小库」。"
+  },
+  {
+    id: "q24", kind: "mc", n: 24, q: "CDB / PDB 架构中，一般应用数据应该放在 ______ 中？",
+    options: ["CDB$ROOT", "PDB", "CDB", "ASM"],
+    answer: "B",
+    why: [
+      "CDB$ROOT 存放系统元数据与公共对象，业务数据不应放这里。",
+      "应用数据应放在 PDB 中，各 PDB 相互隔离，便于管理与迁移。",
+      "CDB 是整体容器，应用数据落在具体 PDB。",
+      "ASM 是存储层。"
+    ],
+    exp: "连接 PDB 时用服务名，或执行 ALTER SESSION SET CONTAINER = pdb1;"
+  },
+  {
+    id: "q25", kind: "mc", n: 25, q: "ASM 的 NORMAL 冗余表示？",
+    options: ["2 份数据（双向镜像），跨故障组存放", "3 份数据（三向镜像）", "不做镜像，依靠外部 RAID", "只做压缩"],
+    answer: "A",
+    why: [
+      "NORMAL 冗余为双向镜像，每份数据存 2 份，并放在不同故障组。",
+      "三向镜像是 HIGH 冗余。",
+      "不做镜像、依赖外部 RAID 是 EXTERNAL 冗余。",
+      "ASM 冗余不是压缩概念。"
+    ],
+    exp: "EXTERNAL / NORMAL / HIGH，分别对应 1 / 2 / 3 份。"
+  },
+  {
+    id: "q26", kind: "mc", n: 26, q: "ALTER TABLESPACE app_tbs ADD DATAFILE … 用于？",
+    options: ["删表", "改字符集", "重建监听", "给表空间扩容"],
+    answer: "D",
+    why: [
+      "删表用 DROP TABLE。",
+      "改字符集是 ALTER DATABASE CHARACTER SET。",
+      "监听用 netca / lsnrctl 管理。",
+      "ADD DATAFILE 为表空间增加数据文件，是最常见的扩容方式。"
+    ],
+    exp: "也可开启 AUTOEXTEND 让数据文件自动增长，但建议设置上限。"
+  },
+  {
+    id: "q27", kind: "mc", n: 27, q: "DBA_DATA_FILES 是？",
+    options: ["动态性能视图", "操作系统命令", "参数文件", "数据字典视图，用于查看数据文件"],
+    answer: "D",
+    why: [
+      "动态性能视图以 V$ 开头。",
+      "它不是操作系统命令。",
+      "它不是参数文件（spfile / pfile）。",
+      "DBA_DATA_FILES 是数据字典视图，可查数据文件号、所属表空间、路径、大小、自动扩展等。"
+    ],
+    exp: "常用：SELECT file_name, tablespace_name, bytes/1024/1024 MB FROM dba_data_files;"
+  },
+  {
+    id: "q28", kind: "mc", n: 28, q: "RMAN 是 Oracle 的？",
+    options: ["SQL 优化器", "备份恢复管理工具", "网络配置工具", "存储引擎"],
+    answer: "B",
+    why: [
+      "优化器负责生成执行计划，不是 RMAN。",
+      "RMAN（Recovery Manager）是 Oracle 官方的备份、恢复管理工具，支持全备、增量、归档备份。",
+      "网络配置工具是 netca / netmgr。",
+      "「存储引擎」不是 Oracle 的架构概念。"
+    ],
+    exp: "RMAN 可备份到磁盘或磁带，并能自动管理备份集。"
+  },
+  {
+    id: "q29", kind: "mc", n: 29, q: "STARTUP MOUNT 阶段已经完成的工作是？",
+    options: ["已读取控制文件，但未打开数据文件", "已打开所有数据文件", "只分配了内存", "关闭实例"],
+    answer: "A",
+    why: [
+      "MOUNT 阶段读取控制文件，知道数据文件与日志位置，但还没有打开数据文件，不能正常访问业务数据。",
+      "打开数据文件是 OPEN 阶段。",
+      "只分配内存是 NOMOUNT 阶段。",
+      "MOUNT 是启动过程，不是关闭。"
+    ],
+    exp: "三阶段：NOMOUNT → MOUNT → OPEN。"
+  },
+  {
+    id: "q30", kind: "mc", n: 30, q: "把数据库从 MOUNT 状态变为 OPEN 用？",
+    options: ["STARTUP NOMOUNT;", "SHUTDOWN;", "ALTER DATABASE OPEN;", "MOUNT 状态本身已打开"],
+    answer: "C",
+    why: [
+      "STARTUP NOMOUNT 是启动到 NOMOUNT，不是打开数据库。",
+      "SHUTDOWN 是关闭。",
+      "ALTER DATABASE OPEN; 把数据库从 MOUNT 推进到 OPEN，打开数据文件。",
+      "MOUNT 状态未打开数据文件，不能读写业务数据。"
+    ],
+    exp: "维护时常先启动到 MOUNT 做恢复，再 OPEN。"
+  },
+  {
+    id: "q31", kind: "mc", n: 31, q: "listener.ora 用于？",
+    options: ["存放用户密码", "定义表结构", "配置监听端口与协议", "管理 ASM 磁盘"],
+    answer: "C",
+    why: [
+      "密码存放在数据字典，不在此文件。",
+      "表结构在数据字典中。",
+      "listener.ora 配置监听器的地址、端口、协议和服务注册信息。",
+      "ASM 磁盘由 ASM 实例管理。"
+    ],
+    exp: "默认端口 1521，可用 lsnrctl status 查看运行状态。"
+  },
+  {
+    id: "q32", kind: "mc", n: 32, q: "客户端通过 tnsnames.ora 能？",
+    options: ["改密码", "启停数据库", "把服务名解析为连接描述符", "查看告警日志"],
+    answer: "C",
+    why: [
+      "改密码用 ALTER USER。",
+      "启停数据库用 sqlplus + startup / shutdown。",
+      "tnsnames.ora 把网络服务名（别名）解析为连接描述符（主机、端口、服务名），供客户端连接。",
+      "告警日志在服务器 ADR 目录，不通过 tnsnames 查看。"
+    ],
+    exp: "服务端 listener.ora，客户端 tnsnames.ora，一收一发。"
+  },
+  {
+    id: "q33", kind: "mc", n: 33, q: "AWR / ASH 报告主要用于？",
+    options: ["备份恢复", "性能分析与等待事件诊断", "用户授权", "空间扩容"],
+    answer: "B",
+    why: [
+      "备份恢复由 RMAN 负责。",
+      "AWR / ASH 用于性能分析与等待事件诊断，定位瓶颈。",
+      "用户授权用 GRANT。",
+      "空间扩容用 ADD DATAFILE 等。"
+    ],
+    exp: "AWR 是快照报告，ASH 是活跃会话采样，二者互补。"
+  },
+  {
+    id: "q34", kind: "mc", n: 34, q: "SELECT SYSDATE FROM dual; 返回？",
+    options: ["客户端时间", "表行数", "空值", "数据库服务器当前的日期与时间"],
+    answer: "D",
+    why: [
+      "SYSDATE 取数据库服务器时间，不是客户端时间。",
+      "不是行数。",
+      "不会返回空值。",
+      "SYSDATE 返回数据库服务器当前日期时间；dual 是单行伪表，用于取常量 / 函数值。"
+    ],
+    exp: "需要更高精度或时区信息可用 SYSTIMESTAMP；SYSDATE 精度到秒。"
+  },
+  {
+    id: "q35", kind: "mc", n: 35, q: "下列 SQL 语句中，属于数据定义语言（DDL）的是？",
+    options: ["SELECT", "CREATE TABLE", "INSERT", "GRANT"],
+    answer: "B",
+    why: [
+      "SELECT 是查询语句（DQL），不修改结构。",
+      "CREATE TABLE 定义表结构，属于 DDL（数据定义语言）。",
+      "INSERT 是 DML，操作数据。",
+      "GRANT 是 DCL（数据控制语言）。"
+    ],
+    exp: "DDL 会自动提交事务，这是常见考点。"
+  }
+];
+
+/* ========== 简答题（3） ========== */
+const sa = [
+  {
+    id: "s36", kind: "sa", n: 36, q: "简述 COMMIT 与 ROLLBACK 各自的作用。",
+    ref: "COMMIT（提交）：把当前事务的所有修改永久写入数据库，释放事务占用的锁，事务结束。提交时 LGWR 必须先把该事务的 redo 写入联机重做日志，保证已提交数据不丢失。\n\nROLLBACK（回滚）：借助 undo 数据撤销当前事务中尚未提交的修改，释放锁，事务结束；可用 ROLLBACK TO 保存点 做部分回滚。\n\n补充：DDL 语句会隐式提交，执行前要确认。",
+    keys: ["COMMIT：永久生效 + 释放锁", "提交时 redo 先落盘", "ROLLBACK：撤销未提交修改 + 释放锁", "undo / 保存点"]
+  },
+  {
+    id: "s37", kind: "sa", n: 37, q: "写出下列操作的 Oracle 命令：创建数据库用户 abc，密码为 abc_123456；给该用户授予 DBA 权限；最后收回该 DBA 权限。",
+    ref: "-- 1. 创建用户\nCREATE USER abc IDENTIFIED BY abc_123456;\n\n-- 2. 授予 DBA 权限\nGRANT DBA TO abc;\n\n-- 3. 收回 DBA 权限\nREVOKE DBA FROM abc;\n\n-- 验证\nSELECT username FROM dba_users WHERE username = 'ABC';\nSELECT * FROM dba_role_privs WHERE grantee = 'ABC';",
+    keys: ["CREATE USER abc IDENTIFIED BY abc_123456;", "GRANT DBA TO abc;", "REVOKE DBA FROM abc;", "用 dba_users / dba_role_privs 验证"]
+  },
+  {
+    id: "s38", kind: "sa", n: 38, q: "请简述安装 Oracle 19c 的总体过程（从安装好 Linux 系统后开始）。",
+    ref: "1. 安装前准备：确认 Linux 版本 / 内存 / 磁盘，安装依赖包，调整内核参数与 limits.conf。\n2. 创建 oinstall、dba 组和 oracle 用户，建立 /u01 等目录并设置属主权限。\n3. 配置 oracle 用户环境变量：ORACLE_BASE、ORACLE_HOME、ORACLE_SID、PATH、LD_LIBRARY_PATH。\n4. 上传并解压 Oracle 19c 安装包，运行 runInstaller（图形或静默响应文件）安装软件。\n5. 按提示用 root 执行 root.sh 脚本。\n6. 用 netca 配置监听（默认端口 1521）。\n7. 用 dbca 创建数据库（如 CDB + PDB）。\n8. 验证：sqlplus / as sysdba 登录，查询 v$instance、v$database，lsnrctl status 看监听。",
+    keys: ["系统准备：依赖包 / 内核参数 / limits", "创建 oinstall、dba 组与 oracle 用户、目录", "配置环境变量", "runInstaller 安装软件", "root.sh", "netca 配监听", "dbca 建库", "sqlplus / 监听验证"]
+  }
+];
+
+const ALL = [...fill, ...mc, ...sa];
+const QMAP = new Map(ALL.map(q => [q.id, q]));
+const TYPE_NAME = { fill: "填空题", mc: "单项选择题", sa: "简答题" };
+
+/* ========== 状态 ========== */
+let mastered = new Set(LS.get("ora19c_mastered", []));
+let wrongSet = new Set(LS.get("ora19c_wrong", []));
+let themeMode = LS.get("ora19c_theme", "auto");
+let orderMode = "seq";
+let quiz = null;
+
+/* ========== 主题 ========== */
+function applyTheme() {
+  const dark = themeMode === "dark" ||
+    (themeMode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $$(".theme-switch button").forEach(b => {
+    const on = b.dataset.mode === themeMode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+function initTheme() {
+  applyTheme();
+  $$(".theme-switch button").forEach(b => {
+    b.addEventListener("click", () => {
+      themeMode = b.dataset.mode;
+      LS.set("ora19c_theme", themeMode);
+      applyTheme();
+    });
+  });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onChange = () => { if (themeMode === "auto") applyTheme(); };
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+}
+
+/* ========== 视图切换 ========== */
+function showView(name) {
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function initTabs() {
+  $$(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+}
+
+/* ========== 学习模块渲染 ========== */
+function totalCards() {
+  return modules.reduce((n, m) => n + m.cards.length, 0);
+}
+function updateLearnProgress() {
+  const total = totalCards();
+  const done = modules.reduce((n, m) => n + m.cards.filter(c => mastered.has(c.id)).length, 0);
+  $("#masterTotal").textContent = total;
+  $("#masterCount").textContent = done;
+  $("#masterBar").style.width = total ? (done / total * 100) + "%" : "0%";
+  const pm = $("#pMastered"), pt = $("#pMasterTotal");
+  if (pm) pm.textContent = done;
+  if (pt) pt.textContent = total;
+}
+function renderLearn() {
+  const nav = $("#moduleNav");
+  const area = $("#cardsArea");
+  nav.innerHTML = '<p class="nav-title">知识模块</p>' + modules.map((m, i) =>
+    `<button type="button" class="nav-btn${i === 0 ? " active" : ""}" data-goto="${m.id}"><span class="num">${m.num}</span>${m.title}</button>`
+  ).join("");
+
+  area.innerHTML = modules.map(m => `
+    <section class="module" id="${m.id}">
+      <div class="module-head">
+        <div>
+          <div class="eyebrow">MODULE ${m.num}</div>
+          <h3>${m.title}</h3>
+          <p class="module-sub">${m.sub}</p>
+        </div>
+        <button type="button" class="btn ghost small mod-practice" data-mod="${m.id}">练本模块 · ${m.refs.length} 题</button>
+      </div>
+      <div class="module-cards">
+        ${m.cards.map((c, i) => `
+          <details class="lcard" ${m.id === "m1" && i === 0 ? "open" : ""}>
+            <summary>
+              <span>${c.title}</span>
+              ${ICON.chev}
+            </summary>
+            <div class="lcard-body">
+              <ul class="points">${c.points.map(p => `<li>${fmt(p)}</li>`).join("")}</ul>
+              ${c.code ? `<pre class="code">${esc(c.code)}</pre>` : ""}
+              ${c.tip ? `<div class="tip"><span class="tip-tag">记</span><span>${fmt(c.tip)}</span></div>` : ""}
+              <div class="lcard-foot">
+                <button type="button" class="master-btn ${mastered.has(c.id) ? "on" : ""}" data-card="${c.id}">
+                  ${ICON.check}${mastered.has(c.id) ? "已掌握" : "标记已掌握"}
+                </button>
+              </div>
+            </div>
+          </details>
+        `).join("")}
+      </div>
+    </section>
+  `).join("");
+
+  updateLearnProgress();
+  initNavSpy();
+}
+function initNavSpy() {
+  const navBtns = $$(".nav-btn");
+  if (!("IntersectionObserver" in window)) return;
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        navBtns.forEach(b => b.classList.toggle("active", b.dataset.goto === en.target.id));
+      }
+    });
+  }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+  $$(".module").forEach(sec => obs.observe(sec));
+}
+function initLearnEvents() {
+  const area = $("#cardsArea");
+  area.addEventListener("click", e => {
+    const mbtn = e.target.closest(".master-btn");
+    if (mbtn) {
+      const id = mbtn.dataset.card;
+      if (mastered.has(id)) mastered.delete(id); else mastered.add(id);
+      LS.set("ora19c_mastered", [...mastered]);
+      const on = mastered.has(id);
+      mbtn.classList.toggle("on", on);
+      mbtn.innerHTML = ICON.check + (on ? "已掌握" : "标记已掌握");
+      updateLearnProgress();
+      updateWrongUI();
+      return;
+    }
+    const pbtn = e.target.closest(".mod-practice");
+    if (pbtn) {
+      const m = modules.find(x => x.id === pbtn.dataset.mod);
+      if (!m) return;
+      const items = m.refs.map(id => QMAP.get(id)).filter(Boolean);
+      startQuiz(items, "模块 " + m.num + " · " + m.title);
+    }
+  });
+  $("#moduleNav").addEventListener("click", e => {
+    const b = e.target.closest(".nav-btn");
+    if (!b) return;
+    const el = document.getElementById(b.dataset.goto);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#resetLearn").addEventListener("click", () => {
+    if (!confirm("确定清空「已掌握」标记吗？")) return;
+    mastered = new Set();
+    LS.set("ora19c_mastered", []);
+    renderLearn();
+    updateWrongUI();
+  });
+}
+
+/* ========== 判分 ========== */
+function norm(s) {
+  return String(s || "").toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[；;。，,、：:、"“”'‘’`]/g, "");
+}
+function judgeFill(item, value) {
+  const v = norm(value);
+  if (Array.isArray(item.accept)) {
+    return item.accept.some(a => norm(a) === v);
+  }
+  if (Array.isArray(item.keys)) {
+    return item.keys.every(group => group.some(k => v.includes(norm(k))));
+  }
+  return v === norm(item.answer);
+}
+
+/* ========== 错题记录 ========== */
+function updateWrongUI() {
+  if ($("#wrongCount")) $("#wrongCount").textContent = wrongSet.size;
+  updateLearnProgress();
+}
+function recordResult(item, ok, given) {
+  quiz.results[item.id] = { ok, given };
+  if (ok) wrongSet.delete(item.id); else wrongSet.add(item.id);
+  LS.set("ora19c_wrong", [...wrongSet]);
+  updateWrongUI();
+}
+
+/* ========== 练习首页 ========== */
+function renderModes() {
+  const modes = [
+    { kind: "fill", title: "填空巩固", count: fill.length, desc: "端口、关键字、视图用途，按关键词判分。", icon: ICON.fill },
+    { kind: "mc", title: "单项选择", count: mc.length, desc: "每题四个选项，逐项分析错在哪里。", icon: ICON.mc },
+    { kind: "sa", title: "简答自评", count: sa.length, desc: "先作答，再展开参考答案对照要点。", icon: ICON.sa },
+    { kind: "all", title: "全卷模拟", count: ALL.length, desc: "按原卷顺序：填空 → 选择 → 简答。", icon: ICON.all }
+  ];
+  $("#modeGrid").innerHTML = modes.map(m => `
+    <button type="button" class="mode-card" data-mode="${m.kind}">
+      <span class="mode-icon">${m.icon}</span>
+      <span class="mode-top"><span class="mode-title">${m.title}</span><span class="mode-count">${m.count} 题</span></span>
+      <span class="mode-desc">${m.desc}</span>
+    </button>
+  `).join("");
+}
+function buildItems(kind) {
+  let arr;
+  if (kind === "fill") arr = fill.slice();
+  else if (kind === "mc") arr = mc.slice();
+  else if (kind === "sa") arr = sa.slice();
+  else if (kind === "all") arr = ALL.slice();
+  else arr = [];
+  if (orderMode === "random") arr = shuffle(arr);
+  return arr;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function initPracticeHome() {
+  renderModes();
+  updateWrongUI();
+  $("#modeGrid").addEventListener("click", e => {
+    const card = e.target.closest(".mode-card");
+    if (!card) return;
+    const kind = card.dataset.mode;
+    const labels = { fill: "填空巩固", mc: "单项选择", sa: "简答自评", all: "全卷模拟" };
+    startQuiz(buildItems(kind), labels[kind] + " · " + (orderMode === "random" ? "随机" : "顺序"));
+  });
+  $$(".seg [data-order]").forEach(b => {
+    b.addEventListener("click", () => {
+      orderMode = b.dataset.order;
+      $$(".seg [data-order]").forEach(x => x.classList.toggle("active", x === b));
+    });
+  });
+  $("#wrongBtn").addEventListener("click", () => {
+    const items = ALL.filter(q => wrongSet.has(q.id));
+    if (!items.length) { toast("还没有错题，先去做几道题吧。"); return; }
+    startQuiz(items, "错题本 · " + items.length + " 题");
+  });
+  $("#resetRecords").addEventListener("click", () => {
+    if (!confirm("清空错题本与练习记录？已掌握标记不受影响。")) return;
+    wrongSet = new Set();
+    LS.set("ora19c_wrong", []);
+    updateWrongUI();
+    toast("记录已清空");
+  });
+}
+
+/* ========== 答题流程 ========== */
+function startQuiz(items, label) {
+  if (!items || !items.length) { toast("当前范围没有题目。"); return; }
+  quiz = { items, idx: 0, results: {}, picked: {}, label };
+  showView("practice");
+  $("#practiceHome").hidden = true;
+  $("#resultView").hidden = true;
+  $("#quizView").hidden = false;
+  renderQuiz();
+}
+function answeredCount() {
+  return quiz ? Object.keys(quiz.results).length : 0;
+}
+function renderQuiz() {
+  if (!quiz) return;
+  const item = quiz.items[quiz.idx];
+  $("#quizLabel").textContent = quiz.label;
+  $("#quizPos").textContent = answeredCount() + " / " + quiz.items.length + " 已完成";
+  $("#quizBar").style.width = (answeredCount() / quiz.items.length * 100) + "%";
+  $("#prevBtn").disabled = quiz.idx === 0;
+  $("#nextBtn").textContent = quiz.idx === quiz.items.length - 1 ? "查看结果" : "下一题";
+  $("#qCard").innerHTML = renderQuestion(item);
+  bindQuestion(item);
+}
+function renderQuestion(item) {
+  const r = quiz.results[item.id];
+  const meta = `
+    <div class="q-meta">
+      <span class="chip type-${item.kind}">${TYPE_NAME[item.kind]}</span>
+      <span class="q-meta-right">原卷题号 ${item.n}</span>
+    </div>`;
+  if (item.kind === "fill") {
+    const given = r ? esc(r.given) : "";
+    let html = meta + `<h3 class="q-title">${fmt(item.q)}</h3>`;
+    html += `
+      <div class="fill-row">
+        <input id="fillInput" type="text" placeholder="输入答案，回车或点检查" autocomplete="off" spellcheck="false"
+          value="${given}" ${r ? "disabled" : ""}>
+        ${r ? "" : '<button type="button" class="btn primary" id="checkFill">检查</button>'}
+      </div>
+      ${r ? "" : '<p class="fill-hint">中文关键词或 SQL 均可；忽略大小写、空格和常见标点。</p>'}`;
+    if (r) {
+      html += `
+        <div class="verdict ${r.ok ? "ok" : "bad"}">
+          ${r.ok ? ICON.ok : ICON.bad}
+          <span>${r.ok ? "回答正确" : "再对照一下参考答案"}</span>
+          <span class="given">你的答案：${given || "（空）"}</span>
+        </div>
+        <div class="ref-box"><span class="ref-label">参考答案</span>${esc(item.answer)}</div>
+        <div class="explain"><span class="ref-label">解析</span>${fmt(item.exp)}</div>`;
+    }
+    return html;
+  }
+  if (item.kind === "mc") {
+    const picked = quiz.picked[item.id];
+    let html = meta + `<h3 class="q-title">${fmt(item.q)}</h3><div class="options">`;
+    html += item.options.map((opt, i) => {
+      const k = "ABCD"[i];
+      let cls = "opt-btn";
+      if (r) {
+        if (k === item.answer) cls += " right";
+        else if (k === r.given) cls += " wrong";
+        else cls += " dim";
+      } else if (k === picked) cls += " sel";
+      return `<button type="button" class="${cls}" data-opt="${k}" ${r ? "disabled" : ""}>
+        <span class="opt-letter">${k}</span><span>${fmt(opt)}</span>
+      </button>`;
+    }).join("");
+    html += "</div>";
+    if (!r) {
+      html += `<button type="button" class="btn primary" id="checkMc" ${picked ? "" : "disabled"} style="margin-top:10px">确认答案</button>`;
+    } else {
+      html += `
+        <div class="verdict ${r.ok ? "ok" : "bad"}">
+          ${r.ok ? ICON.ok : ICON.bad}
+          <span>${r.ok ? "回答正确" : "答错了"}　正确答案是 ${item.answer}</span>
+          <span class="given">你的选择：${r.given || "—"}</span>
+        </div>
+        <div class="analysis">
+          <div class="analysis-head">逐项分析</div>
+          ${item.options.map((opt, i) => {
+            const k = "ABCD"[i];
+            const isRight = k === item.answer;
+            const isPicked = k === r.given;
+            return `<div class="opt-line ${isRight ? "right" : (isPicked ? "wrong" : "")}">
+              <div class="opt-line-head">
+                <span class="opt-letter">${k}</span>
+                <span class="opt-tag">${isRight ? "正确选项" : (isPicked ? "你的选择" : "错误选项")}</span>
+              </div>
+              <p>${fmt(item.why[i])}</p>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="explain"><span class="ref-label">解析</span>${fmt(item.exp)}</div>`;
+    }
+    return html;
+  }
+  // 简答
+  const r2 = quiz.results[item.id];
+  const shown = quiz.revealed && quiz.revealed[item.id];
+  let html = meta + `<h3 class="q-title">${fmt(item.q)}</h3>`;
+  html += `<p class="sa-note">先在纸上或心里作答，再展开参考答案，对照要点自评。</p>`;
+  if (!shown && !r2) {
+    html += `<button type="button" class="btn primary" id="showRef">展开参考答案</button>`;
+  } else {
+    html += `<div class="ref-box"><span class="ref-label">参考答案</span><span class="pre-inline">${esc(item.ref)}</span></div>`;
+    html += `<div class="explain"><span class="ref-label">答题要点</span>${item.keys.map(k => fmt("• " + k)).join("<br>")}</div>`;
+    if (r2) {
+      html += `<div class="verdict ${r2.ok ? "ok" : "bad"}">${r2.ok ? ICON.ok : ICON.bad}<span>${r2.ok ? "已标记：答对" : "已标记：需要再看一遍"}</span></div>`;
+    } else {
+      html += `<div class="grade-row">
+        <button type="button" class="btn ok" data-grade="1">${ICON.ok}我答对了</button>
+        <button type="button" class="btn bad" data-grade="0">${ICON.bad}没答对</button>
+      </div>`;
+    }
+  }
+  return html;
+}
+function bindQuestion(item) {
+  if (item.kind === "fill" && !quiz.results[item.id]) {
+    const input = $("#fillInput");
+    const submit = () => {
+      const v = input.value.trim();
+      if (!v) { input.focus(); toast("先写一个答案"); return; }
+      recordResult(item, judgeFill(item, v), v);
+      renderQuiz();
+    };
+    if ($("#checkFill")) $("#checkFill").addEventListener("click", submit);
+    if (input) {
+      input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+      input.focus();
+    }
+  }
+  if (item.kind === "mc" && !quiz.results[item.id]) {
+    $$("#qCard .opt-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.disabled) return;
+      quiz.picked[item.id] = b.dataset.opt;
+      renderQuiz();
+    }));
+    const check = $("#checkMc");
+    if (check) check.addEventListener("click", () => {
+      const picked = quiz.picked[item.id];
+      if (!picked) return;
+      recordResult(item, picked === item.answer, picked);
+      renderQuiz();
+    });
+  }
+  if (item.kind === "sa") {
+    const btn = $("#showRef");
+    if (btn) btn.addEventListener("click", () => {
+      quiz.revealed = quiz.revealed || {};
+      quiz.revealed[item.id] = true;
+      renderQuiz();
+    });
+    $$(".grade-row [data-grade]").forEach(b => b.addEventListener("click", () => {
+      const ok = b.dataset.grade === "1";
+      quiz.revealed = quiz.revealed || {};
+      quiz.revealed[item.id] = true;
+      recordResult(item, ok, ok ? "自评正确" : "自评错误");
+      renderQuiz();
+    }));
+  }
+}
+function initQuizControls() {
+  $("#exitBtn").addEventListener("click", () => {
+    if (!quiz) return;
+    if (answeredCount() > 0 && !confirm("退出本轮练习？已答题目的对错会保留到错题本。")) return;
+    backHome();
+  });
+  $("#prevBtn").addEventListener("click", () => {
+    if (quiz && quiz.idx > 0) { quiz.idx--; renderQuiz(); }
+  });
+  $("#nextBtn").addEventListener("click", () => {
+    if (!quiz) return;
+    if (quiz.idx < quiz.items.length - 1) { quiz.idx++; renderQuiz(); }
+    else finishQuiz();
+  });
+  $("#submitBtn").addEventListener("click", () => {
+    if (!quiz) return;
+    if (answeredCount() === 0) { toast("先答几道题再交卷"); return; }
+    finishQuiz();
+  });
+}
+function backHome() {
+  quiz = null;
+  $("#quizView").hidden = true;
+  $("#resultView").hidden = true;
+  $("#practiceHome").hidden = false;
+  updateWrongUI();
+}
+
+/* ========== 结果 ========== */
+function answerText(item) {
+  if (item.kind === "fill") return `<code>${esc(item.answer)}</code>`;
+  if (item.kind === "mc") return `<b>${item.answer}</b>`;
+  return `<span class="pre-inline">${esc(item.ref)}</span>`;
+}
+function finishQuiz() {
+  if (!quiz) return;
+  const total = quiz.items.length;
+  const correct = quiz.items.filter(q => quiz.results[q.id] && quiz.results[q.id].ok).length;
+  const answered = answeredCount();
+  const pct = Math.round(correct / total * 100);
+  const bad = quiz.items.filter(q => !quiz.results[q.id] || !quiz.results[q.id].ok);
+
+  const reviewHtml = bad.length ? bad.map(it => {
+    const r = quiz.results[it.id];
+    const state = r ? "答错" : "未作答";
+    const extra = it.kind === "sa"
+      ? `<p class="muted">对照要点自评：${esc(it.keys.join("；"))}</p>`
+      : `<p class="muted">${fmt(it.exp || "")}</p>`;
+    return `<details class="review-item">
+      <summary>
+        <span class="chip type-${it.kind}">${TYPE_NAME[it.kind]}</span>
+        <span class="qtext">${fmt(it.q)}</span>
+        <span class="rev-state ${r ? "" : "na"}">${state}</span>
+      </summary>
+      <div class="review-body">
+        <p>正确答案：${answerText(it)}</p>
+        ${r && r.given && it.kind === "fill" ? `<p class="muted">你的答案：${esc(r.given)}</p>` : ""}
+        ${extra}
+      </div>
+    </details>`;
+  }).join("") : `<div class="all-right">全部答对，漂亮。可以挑战全卷模拟了。</div>`;
+
+  $("#resultView").innerHTML = `
+    <div class="result-card">
+      <div class="score-ring" style="--p:${pct}">
+        <div class="ring-inner"><strong>${pct}</strong><span>分</span></div>
+      </div>
+      <h3>本轮完成</h3>
+      <p class="muted">${esc(quiz.label)} · 共 ${total} 题</p>
+      <div class="result-stats">
+        <div><strong>${correct}</strong><span>答对</span></div>
+        <div><strong>${total - correct}</strong><span>答错 / 未答</span></div>
+        <div><strong>${answered}</strong><span>已作答</span></div>
+      </div>
+      <div class="result-actions">
+        ${bad.length ? '<button type="button" class="btn primary" id="retryWrong">重做错题</button>' : ""}
+        <button type="button" class="btn" id="againBtn">再来一轮</button>
+        <button type="button" class="btn ghost" id="homeBtn">返回选择</button>
+      </div>
+    </div>
+    <div class="review">
+      <h4>${bad.length ? "需要再看一遍的题" : "复盘"}</h4>
+      ${reviewHtml}
+    </div>`;
+
+  $("#quizView").hidden = true;
+  $("#practiceHome").hidden = true;
+  $("#resultView").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const retry = $("#retryWrong");
+  if (retry) retry.addEventListener("click", () => {
+    const items = ALL.filter(q => wrongSet.has(q.id));
+    if (items.length) startQuiz(items, "错题重练 · " + items.length + " 题");
+    else toast("错题本已经空了");
+  });
+  $("#againBtn").addEventListener("click", () => {
+    const items = quiz ? quiz.items.slice() : [];
+    const label = quiz ? quiz.label : "练习";
+    startQuiz(items, label);
+  });
+  $("#homeBtn").addEventListener("click", backHome);
+}
+
+/* ========== 启动 ========== */
+document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  initTabs();
+  renderLearn();
+  initLearnEvents();
+  initPracticeHome();
+  initQuizControls();
+  updateLearnProgress();
+  $("#masterTotal").textContent = totalCards();
+});
+</script>
+</body>
+</html>
